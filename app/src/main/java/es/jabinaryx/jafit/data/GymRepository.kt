@@ -1,8 +1,10 @@
 package es.jabinaryx.jafit.data
 
 import es.jabinaryx.jafit.data.local.EjercicioRealizado
+import es.jabinaryx.jafit.data.local.EjercicioRutina
 import es.jabinaryx.jafit.data.local.Entreno
 import es.jabinaryx.jafit.data.local.GymDao
+import es.jabinaryx.jafit.data.local.Rutina
 
 class GymRepository(private val dao: GymDao) {
     val entrenos = dao.listarEntrenos();
@@ -20,4 +22,21 @@ class GymRepository(private val dao: GymDao) {
     suspend fun actualizar(ejercicio: EjercicioRealizado) = dao.actualizarEjercicio(ejercicio);
 
     suspend fun borrar(ejercicio: EjercicioRealizado) = dao.borrarEjercicio(ejercicio);
+
+    suspend fun ultimaVez(nombre: String, entrenoId: Long) = dao.ultimaVez(nombre, entrenoId);
+
+    val rutinas = dao.listarRutinas()
+
+    fun ejerciciosRutina(rutinaId: Long) = dao.listarEjerciciosRutina(rutinaId)
+
+    suspend fun guardar(rutina: Rutina) = dao.insertarRutina(rutina)
+
+    suspend fun guardar(e: EjercicioRutina) = dao.insertarEjercicioRutina(e)
+
+    suspend fun borrar(rutina: Rutina) = dao.borrarRutina(rutina)
+
+    suspend fun borrar(e: EjercicioRutina) = dao.borrarEjercicioRutina(e)
+
+    suspend fun empezar(rutina: Rutina, fecha: String) = dao.empezarRutina(rutina, fecha)
+
 }

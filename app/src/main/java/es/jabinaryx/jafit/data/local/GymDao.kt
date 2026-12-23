@@ -4,17 +4,61 @@ import androidx.room3.Dao
 import androidx.room3.Delete
 import androidx.room3.Insert
 import androidx.room3.Query
+import androidx.room3.Transaction
 import androidx.room3.Update
 import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface GymDao {
-    @Query("SELECT * FROM Entreno ORDER BY fecha DESC")
+    @Query("SELECT * FROM Entreno ORDER BY fecha ASC")
     fun listarEntrenos(): Flow<List<Entreno>>
 
     @Query("SELECT * FROM EjercicioRealizado WHERE entrenoId = :entrenoId ORDER BY id")
     fun listarEjercicios(entrenoId: Long): Flow<List<EjercicioRealizado>>
 
+    @Query("""
+    SELECT er.*, e.fecha 
+        FROM EjercicioRealizado er
+        JOIN Entreno e ON e.id = er.entrenoId
+        JOIN Entreno actual ON actual.id = :entrenoId
+    WHERE LOWER(TRIM(er.nombre)) = LOWER(TRIM(:nombre))
+      AND (e.fecha < actual.fecha OR (e.fecha = actual.fecha AND e.id < actual.id))
+    ORDER BY e.fecha DESC, e.id DESC, er.id DESC
+    LIMIT 1
+        """)
+    suspend fun ultimaVez(nombre: String, entrenoId: Long): UltimaVez?
+
+    @Query("SELECT * FROM Rutina ORDER BY nombre")
+    fun listarRutinas(): Flow<List<Rutina>>
+
+    @Query("SELECT * FROM EjercicioRutina WHERE rutinaId = :rutinaId ORDER BY id")
+    fun listarEjerciciosRutina(rutinaId: Long): Flow<List<EjercicioRutina>>
+
+    @Query("SELECT * FROM EjercicioRutina WHERE rutinaId = :rutinaId ORDER BY id")
+    suspend fun ejerciciosDeRutina(rutinaId: Long): List<EjercicioRutina>
+
+    @Insert suspend fun insertarRutina(rutina: Rutina): Long
+
+    @Insert suspend fun insertarEjercicioRutina(ejercicio: EjercicioRutina): Long
+
+    @Delete suspend fun borrarRutina(rutina: Rutina)
+
+    @Delete suspend fun borrarEjercicioRutina(ejercicio: EjercicioRutina)
+
+    @Transaction
+    suspend fun empezarRutina(rutina: Rutina, fecha: String) {
+        val entrenoId = insertarEntreno(Entreno(fecha = fecha, nombre = rutina.nombre))
+        for (e in ejerciciosDeRutina(rutina.id)) {
+            val anterior = ultimaVez(e.nombre, entrenoId)?.ejercicio
+            insertarEjercicio(
+                anterior?.copy(id = 0, entrenoId = entrenoId, nombre = e.nombre)
+                    ?: EjercicioRealizado(
+                        entrenoId = entrenoId, nombre = e.nombre,
+                        peso = 0.0, series = 0, repes = "", subirPeso = false
+                    )
+            )
+        }
+    }
     @Insert
     suspend fun insertarEntreno(entreno: Entreno): Long
 
@@ -32,4 +76,6 @@ interface GymDao {
 
     @Delete
     suspend fun borrarEjercicio(ejercicio: EjercicioRealizado)
+
+
 }

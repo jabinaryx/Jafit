@@ -15,6 +15,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import es.jabinaryx.jafit.data.local.EjercicioRealizado
+import es.jabinaryx.jafit.data.local.UltimaVez
 import es.jabinaryx.jafit.ui.componentes.ConfirmarBorrado
 import es.jabinaryx.jafit.ui.componentes.MenuFila
 
@@ -59,16 +60,19 @@ fun DetalleScreen(entrenoId: Long, titulo: String, onVolver: () -> Unit) {
 
     if (mostrarDialogo) {
         DialogoEjercicio(
+            buscarUltima = viewModel::ultimaVez,
             onCerrar = { mostrarDialogo = false },
             onGuardar = { nombre, peso, series, repes, subir ->
                 viewModel.agregar(nombre, peso, series, repes, subir)
                 mostrarDialogo = false
-            }
+            },
+
         )
     }
     editando?.let { original ->
         DialogoEjercicio(
             inicial = original,
+            buscarUltima = viewModel::ultimaVez,
             onCerrar = { editando = null },
             onGuardar = { nombre, peso, series, repes, subir ->
                 viewModel.editar(
@@ -88,6 +92,7 @@ fun DetalleScreen(entrenoId: Long, titulo: String, onVolver: () -> Unit) {
 
 @Composable
 private fun DialogoEjercicio(
+    buscarUltima: suspend (String) -> UltimaVez?,
     inicial: EjercicioRealizado? = null,
     onCerrar: () -> Unit,
     onGuardar: (String, Double, Int, String, Boolean) -> Unit
@@ -101,12 +106,29 @@ private fun DialogoEjercicio(
     val pesoNumero = peso.replace(',', '.').toDoubleOrNull()
     val seriesNumero = series.toIntOrNull()
 
+    val ultima by produceState<UltimaVez?>(null, nombre) {
+        value = null
+        if (nombre.isNotBlank()) value = buscarUltima(nombre.trim())
+    }
+
     AlertDialog(
         onDismissRequest = onCerrar,
         title = { Text(if (inicial == null) "Nuevo ejercicio" else "Editar ejercicio") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 OutlinedTextField(nombre, { nombre = it }, label = { Text("Ejercicio") })
+
+                ultima?.let { u ->
+                    val e = u.ejercicio
+                    val decision = if (e.subirPeso) "Subir" else "Mantener"
+                    Text("Última vez (${u.fecha}): ${e.peso} kg · ${e.series} series · ${e.repes} → $decision")
+                    TextButton(onClick = {
+                        peso = e.peso.toString()
+                        series = e.series.toString()
+                        repes = e.repes
+                    }) { Text("Copiar datos") }
+                }
+
                 OutlinedTextField(
                     peso, { peso = it }, label = { Text("Peso (kg)") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)

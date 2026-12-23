@@ -39,6 +39,8 @@ class DetalleViewModel(
         viewModelScope.launch { repository.borrar(ejercicio) }
     }
 
+    suspend fun ultimaVez(nombre: String) = repository.ultimaVez(nombre, entrenoId);
+
     companion object {
         fun factory(entrenoId: Long) = viewModelFactory {
             initializer {

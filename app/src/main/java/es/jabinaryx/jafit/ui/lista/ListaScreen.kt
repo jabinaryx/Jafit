@@ -15,6 +15,9 @@ import es.jabinaryx.jafit.ui.componentes.MenuFila
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Alignment
 
 private val formato = DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", Locale.forLanguageTag("es-ES"))
 
@@ -31,20 +34,30 @@ fun ListaScreen(
 
     Scaffold(
         topBar = { TopAppBar(title = { Text("Mis entrenos") }) },
+
         floatingActionButton = {
             FloatingActionButton(onClick = { creando = true }) { Text("+") }
         }
     ) { padding ->
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = padding) {
-            items(entrenos, key = { it.id }) { entreno ->
-                ListItem(
-                    modifier = Modifier.clickable { onAbrir(entreno) },
-                    headlineContent = { Text(entreno.nombre) },
-                    supportingContent = { Text(LocalDate.parse(entreno.fecha).format(formato)) },
-                    trailingContent = {
-                        MenuFila(onEditar = { editando = entreno }, onBorrar = { borrando = entreno })
-                    }
-                )
+        if (entrenos.isEmpty()) {
+            Box(
+                modifier = Modifier.fillMaxSize().padding(padding),
+                contentAlignment = Alignment.Center
+            ) {
+                Text("No hay entrenos registrados")
+            }
+        } else {
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = padding) {
+                items(entrenos, key = { it.id }) { entreno ->
+                    ListItem(
+                        modifier = Modifier.clickable { onAbrir(entreno) },
+                        headlineContent = { Text(entreno.nombre) },
+                        supportingContent = { Text(LocalDate.parse(entreno.fecha).format(formato)) },
+                        trailingContent = {
+                            MenuFila(onEditar = { editando = entreno }, onBorrar = { borrando = entreno })
+                        }
+                    )
+                }
             }
         }
     }
@@ -67,7 +80,7 @@ fun ListaScreen(
 }
 
 @Composable
-private fun DialogoNombre(
+fun DialogoNombre(
     titulo: String,
     inicial: String,
     onCerrar: () -> Unit,
