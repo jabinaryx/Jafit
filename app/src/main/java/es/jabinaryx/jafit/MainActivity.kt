@@ -2,15 +2,15 @@ package es.jabinaryx.jafit
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import es.jabinaryx.jafit.ui.detalle.DetalleScreen
+import es.jabinaryx.jafit.ui.lista.ListaScreen
 import es.jabinaryx.jafit.ui.theme.JafitTheme
 
 class MainActivity : ComponentActivity() {
@@ -19,29 +19,18 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             JafitTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
+                var abiertoId by rememberSaveable() { mutableStateOf<Long?>(null) }
+                var titulo by rememberSaveable { mutableStateOf("") }
+
+                val id = abiertoId
+                if (id == null) {
+                    ListaScreen(onAbrir = { titulo = it.nombre; abiertoId = it.id })
+                } else {
+                    BackHandler() { abiertoId = null }
+                    DetalleScreen(entrenoId = id, titulo = titulo, onVolver = { abiertoId = null })
+
                 }
             }
         }
-    }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    JafitTheme {
-        Greeting("Android")
     }
 }
