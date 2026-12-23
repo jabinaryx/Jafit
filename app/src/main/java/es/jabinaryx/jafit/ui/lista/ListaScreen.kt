@@ -6,11 +6,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import es.jabinaryx.jafit.data.local.Entreno
+import es.jabinaryx.jafit.ui.componentes.ConfirmarBorrado
+import es.jabinaryx.jafit.ui.componentes.MenuFila
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -19,53 +20,71 @@ private val formato = DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", Locale.fo
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ListaScreen(onAbrir: (Entreno) -> Unit, viewModel: ListaViewModel = viewModel(factory = ListaViewModel.Factory)) {
+fun ListaScreen(
+    onAbrir: (Entreno) -> Unit,
+    viewModel: ListaViewModel = viewModel(factory = ListaViewModel.Factory)
+) {
     val entrenos by viewModel.entrenos.collectAsStateWithLifecycle()
-    var mostrarDialogo by rememberSaveable { mutableStateOf(false) }
-    var nombre by rememberSaveable { mutableStateOf("") }
+    var creando by remember { mutableStateOf(false) }
+    var editando by remember { mutableStateOf<Entreno?>(null) }
+    var borrando by remember { mutableStateOf<Entreno?>(null) }
 
     Scaffold(
         topBar = { TopAppBar(title = { Text("Mis entrenos") }) },
         floatingActionButton = {
-            FloatingActionButton(onClick = { mostrarDialogo = true }) { Text("+") }
+            FloatingActionButton(onClick = { creando = true }) { Text("+") }
         }
     ) { padding ->
         LazyColumn(Modifier.fillMaxSize(), contentPadding = padding) {
             items(entrenos, key = { it.id }) { entreno ->
                 ListItem(
-                    modifier = Modifier.clickable{ onAbrir(entreno) },
+                    modifier = Modifier.clickable { onAbrir(entreno) },
                     headlineContent = { Text(entreno.nombre) },
-                    supportingContent = { Text(LocalDate.parse(entreno.fecha).format(formato)) }
+                    supportingContent = { Text(LocalDate.parse(entreno.fecha).format(formato)) },
+                    trailingContent = {
+                        MenuFila(onEditar = { editando = entreno }, onBorrar = { borrando = entreno })
+                    }
                 )
             }
         }
     }
 
-    if (mostrarDialogo) {
-        AlertDialog(
-            onDismissRequest = { mostrarDialogo = false },
-            title = { Text("Nuevo entreno") },
-            text = {
-                OutlinedTextField(
-                    value = nombre,
-                    onValueChange = { nombre = it },
-                    label = { Text("Nombre (Torso A)") },
-                    singleLine = true
-                )
-            },
-            confirmButton = {
-                TextButton(
-                    enabled = nombre.isNotBlank(),
-                    onClick = {
-                        viewModel.crear(nombre)
-                        nombre = ""
-                        mostrarDialogo = false
-                    }
-                ) { Text("Guardar") }
-            },
-            dismissButton = {
-                TextButton(onClick = { mostrarDialogo = false }) { Text("Cancelar") }
-            }
-        )
+    if (creando) {
+        DialogoNombre("Nuevo entreno", "", onCerrar = { creando = false }) {
+            viewModel.crear(it)
+            creando = false
+        }
     }
+    editando?.let { entreno ->
+        DialogoNombre("Editar entreno", entreno.nombre, onCerrar = { editando = null }) {
+            viewModel.editar(entreno.copy(nombre = it))
+            editando = null
+        }
+    }
+    borrando?.let { entreno ->
+        ConfirmarBorrado(entreno.nombre, { viewModel.borrar(entreno) }, { borrando = null })
+    }
+}
+
+@Composable
+private fun DialogoNombre(
+    titulo: String,
+    inicial: String,
+    onCerrar: () -> Unit,
+    onGuardar: (String) -> Unit
+) {
+    var nombre by remember { mutableStateOf(inicial) }
+    AlertDialog(
+        onDismissRequest = onCerrar,
+        title = { Text(titulo) },
+        text = {
+            OutlinedTextField(nombre, { nombre = it }, label = { Text("Nombre") }, singleLine = true)
+        },
+        confirmButton = {
+            TextButton(enabled = nombre.isNotBlank(), onClick = { onGuardar(nombre.trim()) }) {
+                Text("Guardar")
+            }
+        },
+        dismissButton = { TextButton(onClick = onCerrar) { Text("Cancelar") } }
+    )
 }

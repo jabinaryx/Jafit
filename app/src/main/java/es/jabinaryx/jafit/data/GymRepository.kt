@@ -12,4 +12,12 @@ class GymRepository(private val dao: GymDao) {
     suspend fun guardar(entreno: Entreno) = dao.insertarEntreno(entreno);
 
     suspend fun guardar(ejercicio: EjercicioRealizado) = dao.insertarEjercicio(ejercicio);
+
+    suspend fun actualizar(entreno: Entreno) = dao.actualizarEntreno(entreno);
+
+    suspend fun borrar(entreno: Entreno) = dao.borrarEntreno(entreno);
+
+    suspend fun actualizar(ejercicio: EjercicioRealizado) = dao.actualizarEjercicio(ejercicio);
+
+    suspend fun borrar(ejercicio: EjercicioRealizado) = dao.borrarEjercicio(ejercicio);
 }

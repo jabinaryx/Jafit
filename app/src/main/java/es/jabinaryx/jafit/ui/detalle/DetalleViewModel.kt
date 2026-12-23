@@ -31,6 +31,14 @@ class DetalleViewModel(
         }
     }
 
+    fun editar(ejercicio: EjercicioRealizado) {
+        viewModelScope.launch { repository.actualizar(ejercicio) }
+    }
+
+    fun borrar(ejercicio: EjercicioRealizado) {
+        viewModelScope.launch { repository.borrar(ejercicio) }
+    }
+
     companion object {
         fun factory(entrenoId: Long) = viewModelFactory {
             initializer {

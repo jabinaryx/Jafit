@@ -25,6 +25,14 @@ class ListaViewModel(private val repository: GymRepository) : ViewModel() {
         }
     }
 
+    fun editar(entreno: Entreno) {
+        viewModelScope.launch { repository.actualizar(entreno) }
+    }
+
+    fun borrar(entreno: Entreno) {
+        viewModelScope.launch { repository.borrar(entreno) }
+    }
+
     companion object {
         val Factory = viewModelFactory {
             initializer {
