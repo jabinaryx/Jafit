@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface GymDao {
-    @Query("SELECT * FROM Entreno ORDER BY fecha ASC")
+    @Query("SELECT * FROM Entreno ORDER BY fecha DESC, id DESC")
     fun listarEntrenos(): Flow<List<Entreno>>
 
     @Query("SELECT * FROM EjercicioRealizado WHERE entrenoId = :entrenoId ORDER BY id")
