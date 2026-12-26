@@ -20,7 +20,7 @@ fun MenuFila(onEditar: () -> Unit, onBorrar: () -> Unit) {
 fun ConfirmarBorrado(nombre: String, onConfirmar: () -> Unit, onCerrar: () -> Unit) {
     AlertDialog(
         onDismissRequest = onCerrar,
-        title = { Text("¿Borrar $nombre?") },
+        title = { Text("¿Borrar $nombre?", color = MaterialTheme.colorScheme.primary) },
         text = { Text("Vas a borrar este entreno, no se puede deshacer") },
         confirmButton = { TextButton(onClick = { onConfirmar(); onCerrar() }) { Text("Borrar") } },
         dismissButton = { TextButton(onClick = onCerrar) { Text("Cancelar") } }

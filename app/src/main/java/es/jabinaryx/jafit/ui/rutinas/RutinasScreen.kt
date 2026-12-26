@@ -32,7 +32,13 @@ fun RutinasScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(actual?.nombre ?: "Mis rutinas") },
+                title = {
+                    Text(
+                        actual?.nombre ?: "Mis rutinas",
+                        color = if (actual == null) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.onSurface
+                    )
+                },
                 navigationIcon = {
                     if (actual != null) TextButton(onClick = { abierta = null }) { Text("Volver") }
                 }
@@ -45,19 +51,15 @@ fun RutinasScreen(
         Column(Modifier.fillMaxSize().padding(padding)) {
             if (actual == null) {
                 if (rutinas.isEmpty()) Text("No hay rutinas guardadas", Modifier.padding(16.dp))
-                LazyColumn(
-                    contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 88.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
+                LazyColumn {
                     items(rutinas, key = { it.id }) { r ->
-                        Card(onClick = { abierta = r }) {
-                            ListItem(
-                                headlineContent = { Text(r.nombre, style = MaterialTheme.typography.titleLarge) },
-                                trailingContent = {
-                                    TextButton(onClick = { borrando = r }) { Text("Borrar") }
-                                }
-                            )
-                        }
+                        ListItem(
+                            modifier = Modifier.clickable { abierta = r },
+                            headlineContent = { Text(r.nombre) },
+                            trailingContent = {
+                                TextButton(onClick = { borrando = r }) { Text("Borrar") }
+                            }
+                        )
                     }
                 }
             } else {
@@ -68,19 +70,14 @@ fun RutinasScreen(
                     enabled = ejercicios.isNotEmpty(),
                     modifier = Modifier.fillMaxWidth().padding(16.dp)
                 ) { Text("Empezar hoy") }
-                LazyColumn(
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 88.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
+                LazyColumn {
                     items(ejercicios, key = { it.id }) { e ->
-                        Card {
-                            ListItem(
-                                headlineContent = { Text(e.nombre) },
-                                trailingContent = {
-                                    TextButton(onClick = { viewModel.borrar(e) }) { Text("Quitar") }
-                                }
-                            )
-                        }
+                        ListItem(
+                            headlineContent = { Text(e.nombre) },
+                            trailingContent = {
+                                TextButton(onClick = { viewModel.borrar(e) }) { Text("Quitar") }
+                            }
+                        )
                     }
                 }
             }

@@ -37,7 +37,7 @@ fun ListaScreen(
     var borrando by remember { mutableStateOf<Entreno?>(null) }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Mis entrenos") }) },
+        topBar = { TopAppBar(title = { Text("Mis entrenos", color = MaterialTheme.colorScheme.primary) }) },
 
         floatingActionButton = {
             FloatingActionButton(onClick = { creando = true }) { Text("+") }
@@ -95,7 +95,7 @@ fun DialogoNombre(
     var nombre by remember { mutableStateOf(inicial) }
     AlertDialog(
         onDismissRequest = onCerrar,
-        title = { Text(titulo) },
+        title = { Text(titulo, color = MaterialTheme.colorScheme.primary) },
         text = {
             OutlinedTextField(nombre, { nombre = it }, label = { Text("Nombre") }, singleLine = true)
         },

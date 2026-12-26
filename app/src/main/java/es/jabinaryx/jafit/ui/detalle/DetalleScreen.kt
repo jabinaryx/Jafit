@@ -112,7 +112,12 @@ private fun DialogoEjercicio(
 
     AlertDialog(
         onDismissRequest = onCerrar,
-        title = { Text(if (inicial == null) "Nuevo ejercicio" else "Editar ejercicio") },
+        title = {
+            Text(
+                if (inicial == null) "Nuevo ejercicio" else "Editar ejercicio",
+                color = MaterialTheme.colorScheme.primary
+            )
+        },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 OutlinedTextField(nombre, { nombre = it }, label = { Text("Ejercicio") })
