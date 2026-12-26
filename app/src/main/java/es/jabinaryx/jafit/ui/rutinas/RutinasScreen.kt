@@ -45,15 +45,19 @@ fun RutinasScreen(
         Column(Modifier.fillMaxSize().padding(padding)) {
             if (actual == null) {
                 if (rutinas.isEmpty()) Text("No hay rutinas guardadas", Modifier.padding(16.dp))
-                LazyColumn {
+                LazyColumn(
+                    contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 88.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
                     items(rutinas, key = { it.id }) { r ->
-                        ListItem(
-                            modifier = Modifier.clickable { abierta = r },
-                            headlineContent = { Text(r.nombre) },
-                            trailingContent = {
-                                TextButton(onClick = { borrando = r }) { Text("Borrar") }
-                            }
-                        )
+                        Card(onClick = { abierta = r }) {
+                            ListItem(
+                                headlineContent = { Text(r.nombre, style = MaterialTheme.typography.titleLarge) },
+                                trailingContent = {
+                                    TextButton(onClick = { borrando = r }) { Text("Borrar") }
+                                }
+                            )
+                        }
                     }
                 }
             } else {
@@ -64,14 +68,19 @@ fun RutinasScreen(
                     enabled = ejercicios.isNotEmpty(),
                     modifier = Modifier.fillMaxWidth().padding(16.dp)
                 ) { Text("Empezar hoy") }
-                LazyColumn {
+                LazyColumn(
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 88.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     items(ejercicios, key = { it.id }) { e ->
-                        ListItem(
-                            headlineContent = { Text(e.nombre) },
-                            trailingContent = {
-                                TextButton(onClick = { viewModel.borrar(e) }) { Text("Quitar") }
-                            }
-                        )
+                        Card {
+                            ListItem(
+                                headlineContent = { Text(e.nombre) },
+                                trailingContent = {
+                                    TextButton(onClick = { viewModel.borrar(e) }) { Text("Quitar") }
+                                }
+                            )
+                        }
                     }
                 }
             }

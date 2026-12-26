@@ -1,6 +1,7 @@
 package es.jabinaryx.jafit.ui.lista
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -16,8 +17,11 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.dp
+import es.jabinaryx.jafit.ui.componentes.TarjetaEntreno
 
 private val formato = DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", Locale.forLanguageTag("es-ES"))
 
@@ -47,16 +51,18 @@ fun ListaScreen(
                 Text("No hay entrenos registrados")
             }
         } else {
-            LazyColumn(Modifier.fillMaxSize(), contentPadding = padding) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize().padding(padding),
+                contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 88.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
                 items(entrenos, key = { it.id }) { entreno ->
-                    ListItem(
-                        modifier = Modifier.clickable { onAbrir(entreno) },
-                        headlineContent = { Text(entreno.nombre) },
-                        supportingContent = { Text(LocalDate.parse(entreno.fecha).format(formato)) },
-                        trailingContent = {
-                            MenuFila(onEditar = { editando = entreno }, onBorrar = { borrando = entreno })
-                        }
-                    )
+                    TarjetaEntreno(entreno.nombre, LocalDate.parse(entreno.fecha), { onAbrir(entreno) }) {
+                        MenuFila(
+                            onEditar = { editando = entreno },
+                            onBorrar = { borrando = entreno },
+                        )
+                    }
                 }
             }
         }

@@ -12,12 +12,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import es.jabinaryx.jafit.data.local.EjercicioRealizado
 import es.jabinaryx.jafit.data.local.UltimaVez
 import es.jabinaryx.jafit.ui.componentes.ConfirmarBorrado
 import es.jabinaryx.jafit.ui.componentes.MenuFila
+import es.jabinaryx.jafit.ui.componentes.TarjetaEjercicio
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -42,18 +44,15 @@ fun DetalleScreen(entrenoId: Long, titulo: String, onVolver: () -> Unit) {
             FloatingActionButton(onClick = { mostrarDialogo = true }) { Text("+") }
         }
     ) { padding ->
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = padding) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().padding(padding),
+            contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 88.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
             items(ejercicios, key = { it.id }) { e ->
-                ListItem(
-                    headlineContent = { Text(e.nombre) },
-                    supportingContent = { Text("${e.peso} kg · ${e.series} series · ${e.repes}") },
-                    trailingContent = {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(if (e.subirPeso) "Subir" else "Mantener")
-                            MenuFila(onEditar = { editando = e }, onBorrar = { borrando = e })
-                        }
-                    }
-                )
+                TarjetaEjercicio(e) {
+                    MenuFila(onEditar = { editando = e }, onBorrar = { borrando = e })
+                }
             }
         }
     }
