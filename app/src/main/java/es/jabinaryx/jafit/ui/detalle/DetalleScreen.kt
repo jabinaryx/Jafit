@@ -1,8 +1,10 @@
 package es.jabinaryx.jafit.ui.detalle
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -20,6 +22,9 @@ import es.jabinaryx.jafit.data.local.UltimaVez
 import es.jabinaryx.jafit.ui.componentes.ConfirmarBorrado
 import es.jabinaryx.jafit.ui.componentes.MenuFila
 import es.jabinaryx.jafit.ui.componentes.TarjetaEjercicio
+import sh.calvin.reorderable.ReorderableItem
+import androidx.compose.ui.graphics.Color
+import sh.calvin.reorderable.rememberReorderableLazyListState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -33,10 +38,17 @@ fun DetalleScreen(entrenoId: Long, titulo: String, onVolver: () -> Unit) {
     var editando by remember { mutableStateOf<EjercicioRealizado?>(null) }
     var borrando by remember { mutableStateOf<EjercicioRealizado?>(null) }
 
+    var lista by remember { mutableStateOf(emptyList<EjercicioRealizado>()) }
+    LaunchedEffect(ejercicios) { lista = ejercicios }
+    val estadoLista = rememberLazyListState()
+    val arrastre = rememberReorderableLazyListState(estadoLista) { de, a ->
+        lista = lista.toMutableList().apply { add(a.index, removeAt(de.index)) }
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(titulo) },
+                title = { Text(titulo, color = MaterialTheme.colorScheme.primary) },
                 navigationIcon = { TextButton(onClick = onVolver) { Text("Volver") } }
             )
         },
@@ -45,13 +57,23 @@ fun DetalleScreen(entrenoId: Long, titulo: String, onVolver: () -> Unit) {
         }
     ) { padding ->
         LazyColumn(
+            state = estadoLista,
             modifier = Modifier.fillMaxSize().padding(padding),
             contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 88.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            items(ejercicios, key = { it.id }) { e ->
-                TarjetaEjercicio(e) {
-                    MenuFila(onEditar = { editando = e }, onBorrar = { borrando = e })
+            items(lista, key = { it.id }) { e ->
+                ReorderableItem(arrastre, key = e.id) { arrastrando ->
+                    val borde = if (arrastrando) MaterialTheme.colorScheme.primary else Color.Transparent
+                    Box(
+                        Modifier
+                            .longPressDraggableHandle(onDragStopped = { viewModel.reordenar(lista) })
+                            .border(2.dp, borde, CardDefaults.shape)
+                    ) {
+                        TarjetaEjercicio(e) {
+                            MenuFila(onEditar = { editando = e }, onBorrar = { borrando = e })
+                        }
+                    }
                 }
             }
         }
@@ -64,8 +86,7 @@ fun DetalleScreen(entrenoId: Long, titulo: String, onVolver: () -> Unit) {
             onGuardar = { nombre, peso, series, repes, subir, incremento ->
                 viewModel.agregar(nombre, peso, series, repes, subir, incremento)
                 mostrarDialogo = false
-            },
-
+            }
         )
     }
     editando?.let { original ->
@@ -107,8 +128,7 @@ private fun DialogoEjercicio(
     val seriesNumero = series.toIntOrNull()
 
     val ultima by produceState<UltimaVez?>(null, nombre) {
-        value = null
-        if (nombre.isNotBlank()) value = buscarUltima(nombre.trim())
+        value = if (nombre.isBlank()) null else buscarUltima(nombre.trim())
     }
 
     AlertDialog(
@@ -123,16 +143,12 @@ private fun DialogoEjercicio(
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 OutlinedTextField(nombre, { nombre = it }, label = { Text("Ejercicio") })
 
-                ultima?.let { u ->
-                    val e = u.ejercicio
-                    val decision = if (e.subirPeso) "Subir" else "Mantener"
-                    Text("Última vez (${u.fecha}): ${e.peso} kg · ${e.series} series · ${e.repes} → $decision")
-                    TextButton(onClick = {
-                        peso = e.peso.toString()
-                        series = e.series.toString()
-                        repes = e.repes
-                    }) { Text("Copiar datos") }
-                }
+                val anterior = ultima?.ejercicio
+                Text(
+                    if (anterior == null) "Sin registro anterior"
+                    else "Última vez: ${anterior.peso} kg · ${anterior.repes}",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
 
                 OutlinedTextField(
                     peso, { peso = it }, label = { Text("Peso (kg)") },

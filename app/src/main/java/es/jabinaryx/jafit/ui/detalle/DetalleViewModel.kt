@@ -32,6 +32,9 @@ class DetalleViewModel(
         }
     }
 
+    fun reordenar(lista: List<EjercicioRealizado>) {
+        viewModelScope.launch { repository.reordenar(lista.mapIndexed { i, e -> e.copy(orden = i) }) }
+    }
     fun editar(ejercicio: EjercicioRealizado) {
         viewModelScope.launch { repository.actualizar(ejercicio) }
     }

@@ -15,7 +15,7 @@ class GymRepository(private val dao: GymDao) {
 
     suspend fun guardar(entreno: Entreno) = dao.insertarEntreno(entreno);
 
-    suspend fun guardar(ejercicio: EjercicioRealizado) = dao.insertarEjercicio(ejercicio);
+    suspend fun guardar(ejercicio: EjercicioRealizado) = dao.insertarEjercicio(ejercicio.copy(orden = dao.siguienteOrden(ejercicio.entrenoId)))
 
     suspend fun actualizar(entreno: Entreno) = dao.actualizarEntreno(entreno);
 
@@ -33,7 +33,7 @@ class GymRepository(private val dao: GymDao) {
 
     suspend fun guardar(rutina: Rutina) = dao.insertarRutina(rutina)
 
-    suspend fun guardar(e: EjercicioRutina) = dao.insertarEjercicioRutina(e)
+    suspend fun guardar(e: EjercicioRutina) = dao.insertarEjercicioRutina(e.copy(orden = dao.siguienteOrdenRutina(e.rutinaId)))
 
     suspend fun borrar(rutina: Rutina) = dao.borrarRutina(rutina)
 
@@ -47,6 +47,10 @@ class GymRepository(private val dao: GymDao) {
 
     suspend fun guardar(nota: Nota) = dao.insertarNota(nota)
     suspend fun actualizar(nota: Nota) = dao.actualizarNota(nota)
+
     suspend fun borrar(nota: Nota) = dao.borrarNota(nota)
 
+    suspend fun reordenar(lista: List<EjercicioRealizado>) = dao.actualizarEjercicios(lista)
+
+    suspend fun reordenarRutina(lista: List<EjercicioRutina>) = dao.actualizarEjerciciosRutina(lista)
 }

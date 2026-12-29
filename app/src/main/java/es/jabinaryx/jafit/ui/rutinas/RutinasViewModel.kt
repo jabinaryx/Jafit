@@ -37,6 +37,10 @@ class RutinasViewModel(private val repo: GymRepository) : ViewModel() {
         }
     }
 
+    fun reordenar(lista: List<EjercicioRutina>) {
+        viewModelScope.launch { repo.reordenarRutina(lista.mapIndexed { i, e -> e.copy(orden = i) }) }
+    }
+
     companion object {
         val Factory = viewModelFactory {
             initializer {

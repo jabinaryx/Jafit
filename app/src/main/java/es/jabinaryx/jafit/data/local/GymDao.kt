@@ -13,7 +13,7 @@ interface GymDao {
     @Query("SELECT * FROM Entreno ORDER BY fecha DESC, id DESC")
     fun listarEntrenos(): Flow<List<Entreno>>
 
-    @Query("SELECT * FROM EjercicioRealizado WHERE entrenoId = :entrenoId ORDER BY id")
+    @Query("SELECT * FROM EjercicioRealizado WHERE entrenoId = :entrenoId ORDER BY orden, id")
     fun listarEjercicios(entrenoId: Long): Flow<List<EjercicioRealizado>>
 
     @Query("""
@@ -31,10 +31,10 @@ interface GymDao {
     @Query("SELECT * FROM Rutina ORDER BY nombre")
     fun listarRutinas(): Flow<List<Rutina>>
 
-    @Query("SELECT * FROM EjercicioRutina WHERE rutinaId = :rutinaId ORDER BY id")
+    @Query("SELECT * FROM EjercicioRutina WHERE rutinaId = :rutinaId ORDER BY orden, id")
     fun listarEjerciciosRutina(rutinaId: Long): Flow<List<EjercicioRutina>>
 
-    @Query("SELECT * FROM EjercicioRutina WHERE rutinaId = :rutinaId ORDER BY id")
+    @Query("SELECT * FROM EjercicioRutina WHERE rutinaId = :rutinaId ORDER BY orden, id")
     suspend fun ejerciciosDeRutina(rutinaId: Long): List<EjercicioRutina>
 
     @Insert suspend fun insertarRutina(rutina: Rutina): Long
@@ -48,16 +48,16 @@ interface GymDao {
     @Transaction
     suspend fun empezarRutina(rutina: Rutina, fecha: String) {
         val entrenoId = insertarEntreno(Entreno(fecha = fecha, nombre = rutina.nombre))
-        for (e in ejerciciosDeRutina(rutina.id)) {
+        ejerciciosDeRutina(rutina.id).forEachIndexed { i, e ->
             val anterior = ultimaVez(e.nombre, entrenoId)?.ejercicio
             insertarEjercicio(
                 anterior?.copy(
                     id = 0, entrenoId = entrenoId, nombre = e.nombre,
                     peso = anterior.peso + (anterior.incremento ?: 0.0),
-                    subirPeso = false, incremento = null
+                    subirPeso = false, incremento = null, orden = i
                 ) ?: EjercicioRealizado(
                     entrenoId = entrenoId, nombre = e.nombre,
-                    peso = 0.0, series = 0, repes = "", subirPeso = false
+                    peso = 0.0, series = 0, repes = "", subirPeso = false, orden = i
                 )
             )
         }
@@ -93,5 +93,15 @@ interface GymDao {
     @Update suspend fun actualizarNota(nota: Nota)
 
     @Delete suspend fun borrarNota(nota: Nota)
+
+    @Query("SELECT COALESCE(MAX(orden), -1) + 1 FROM EjercicioRealizado WHERE entrenoId = :id")
+    suspend fun siguienteOrden(id: Long): Int
+
+    @Query("SELECT COALESCE(MAX(orden), -1) + 1 FROM EjercicioRutina WHERE rutinaId = :id")
+    suspend fun siguienteOrdenRutina(id: Long): Int
+
+    @Update suspend fun actualizarEjercicios(lista: List<EjercicioRealizado>)
+
+    @Update suspend fun actualizarEjerciciosRutina(lista: List<EjercicioRutina>)
 
 }

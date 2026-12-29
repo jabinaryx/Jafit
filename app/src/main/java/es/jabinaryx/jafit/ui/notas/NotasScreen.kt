@@ -37,12 +37,11 @@ fun NotasScreen(viewModel: NotasViewModel = viewModel(factory = NotasViewModel.F
             items(notas, key = { it.id }) { n ->
                 Card(onClick = { editando = n }, modifier = Modifier.fillMaxWidth()) {
                     ListItem(
-                        headlineContent = { Text(n.texto) },
                         supportingContent = { Text(n.fecha, color = verde) },
                         trailingContent = {
                             MenuFila(onEditar = { editando = n }, onBorrar = { borrando = n })
                         }
-                    )
+                    ) { Text(n.texto) }
                 }
             }
         }

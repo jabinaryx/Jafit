@@ -1,5 +1,6 @@
 package es.jabinaryx.jafit.data.local
 
+import androidx.room3.ColumnInfo
 import androidx.room3.Entity
 import androidx.room3.ForeignKey
 import androidx.room3.Index
@@ -20,5 +21,6 @@ data class EjercicioRealizado(
     val series: Int,
     val repes: String,
     val subirPeso: Boolean,
-    val incremento: Double? = null
+    val incremento: Double? = null,
+    @ColumnInfo(defaultValue = "0") val orden: Int = 0
 )
