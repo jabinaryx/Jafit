@@ -176,7 +176,7 @@ private fun DialogoEjercicio(
                 enabled = nombre.isNotBlank() && pesoNumero != null && seriesNumero != null,
                 onClick = {
                     onGuardar(
-                        nombre.trim(), pesoNumero!!, seriesNumero!!, repes.trim(), subir,
+                        nombre.trim(), pesoNumero!!, seriesNumero!!, repes.trim().ifBlank { "10, 10, 10" }, subir,
                         if (subir) incremento.replace(',', '.').toDoubleOrNull() else null
                     )
                 }

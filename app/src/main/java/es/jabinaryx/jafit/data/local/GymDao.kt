@@ -52,12 +52,14 @@ interface GymDao {
             val anterior = ultimaVez(e.nombre, entrenoId)?.ejercicio
             insertarEjercicio(
                 anterior?.copy(
-                    id = 0, entrenoId = entrenoId, nombre = e.nombre,
+                    id = 0, entrenoId = entrenoId, nombre = e.nombre, orden = i,
                     peso = anterior.peso + (anterior.incremento ?: 0.0),
-                    subirPeso = false, incremento = null, orden = i
+                    series = if (anterior.series == 0) 3 else anterior.series,
+                    repes = anterior.repes.ifBlank { "10, 10, 10" },
+                    subirPeso = false, incremento = null
                 ) ?: EjercicioRealizado(
-                    entrenoId = entrenoId, nombre = e.nombre,
-                    peso = 0.0, series = 0, repes = "", subirPeso = false, orden = i
+                    entrenoId = entrenoId, nombre = e.nombre, orden = i,
+                    peso = 0.0, series = 3, repes = "10, 10, 10", subirPeso = false
                 )
             )
         }
