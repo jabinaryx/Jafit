@@ -39,7 +39,7 @@ fun TarjetaEntreno(nombre: String, fecha: LocalDate, onClick: () -> Unit, menu: 
                 Text(fecha.format(mes), color = verde)
                 Text("${fecha.year}", color = verde)
             }
-            Column(Modifier.weight(1f).padding(start = 16.dp)) {
+            Column(Modifier.weight(1f).padding(start = 30.dp)) {
                 Text(nombre, style = MaterialTheme.typography.titleLarge)
                 Text(fecha.format(diaSemana), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -69,7 +69,8 @@ fun TarjetaEjercicio(e: EjercicioRealizado, menu: @Composable () -> Unit) {
                 "${e.peso.toString().removeSuffix(".0")} kg",
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Black,
-                fontStyle = FontStyle.Italic
+                fontStyle = FontStyle.Italic,
+                color = MaterialTheme.colorScheme.primary
             )
             menu()
         }

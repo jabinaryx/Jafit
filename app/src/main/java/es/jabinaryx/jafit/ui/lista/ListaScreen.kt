@@ -19,6 +19,7 @@ import java.util.Locale
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
 import es.jabinaryx.jafit.ui.componentes.TarjetaEntreno
@@ -32,6 +33,14 @@ fun ListaScreen(
     viewModel: ListaViewModel = viewModel(factory = ListaViewModel.Factory)
 ) {
     val entrenos by viewModel.entrenos.collectAsStateWithLifecycle()
+    val entrenoCreado by viewModel.entrenoCreado.collectAsStateWithLifecycle()
+    val listState = rememberLazyListState()
+    LaunchedEffect(entrenoCreado) {
+        if (entrenoCreado) {
+            listState.animateScrollToItem(0)
+            viewModel.consumirAvisoCreacion()
+        }
+    }
     var creando by remember { mutableStateOf(false) }
     var editando by remember { mutableStateOf<Entreno?>(null) }
     var borrando by remember { mutableStateOf<Entreno?>(null) }
@@ -48,19 +57,34 @@ fun ListaScreen(
                 modifier = Modifier.fillMaxSize().padding(padding),
                 contentAlignment = Alignment.Center
             ) {
-                Text("No hay entrenos registrados")
+                Text(
+                    text = "No hay entrenos guardados",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
             }
         } else {
             LazyColumn(
+                state = listState,
                 modifier = Modifier.fillMaxSize().padding(padding),
-                contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 88.dp),
+                contentPadding = PaddingValues(
+                    start = 16.dp,
+                    top = 8.dp,
+                    end = 16.dp,
+                    bottom = 88.dp
+                ),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 items(entrenos, key = { it.id }) { entreno ->
-                    TarjetaEntreno(entreno.nombre, LocalDate.parse(entreno.fecha), { onAbrir(entreno) }) {
+                    TarjetaEntreno(
+                        entreno.nombre,
+                        LocalDate.parse(entreno.fecha),
+                        { onAbrir(entreno) }
+                    ) {
                         MenuFila(
                             onEditar = { editando = entreno },
-                            onBorrar = { borrando = entreno },
+                            onBorrar = { borrando = entreno }
                         )
                     }
                 }
@@ -69,7 +93,9 @@ fun ListaScreen(
     }
 
     if (creando) {
-        DialogoNombre("Nuevo entreno", "", onCerrar = { creando = false }) {
+        DialogoNombre("Nuevo entreno", "", onCerrar = {
+            creando = false
+        }) {
             viewModel.crear(it)
             creando = false
         }

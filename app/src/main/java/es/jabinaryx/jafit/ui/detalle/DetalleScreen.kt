@@ -56,22 +56,49 @@ fun DetalleScreen(entrenoId: Long, titulo: String, onVolver: () -> Unit) {
             FloatingActionButton(onClick = { mostrarDialogo = true }) { Text("+") }
         }
     ) { padding ->
-        LazyColumn(
-            state = estadoLista,
-            modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 88.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            items(lista, key = { it.id }) { e ->
-                ReorderableItem(arrastre, key = e.id) { arrastrando ->
-                    val borde = if (arrastrando) MaterialTheme.colorScheme.primary else Color.Transparent
-                    Box(
-                        Modifier
-                            .longPressDraggableHandle(onDragStopped = { viewModel.reordenar(lista) })
-                            .border(2.dp, borde, CardDefaults.shape)
-                    ) {
-                        TarjetaEjercicio(e) {
-                            MenuFila(onEditar = { editando = e }, onBorrar = { borrando = e })
+        if (lista.isEmpty()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "No hay ejercicios guardados en este entreno",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        } else {
+            LazyColumn(
+                state = estadoLista,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding),
+                contentPadding = PaddingValues(
+                    start = 16.dp,
+                    top = 8.dp,
+                    end = 16.dp,
+                    bottom = 88.dp
+                ),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                items(lista, key = { it.id }) { e ->
+                    ReorderableItem(arrastre, key = e.id) { arrastrando ->
+                        val borde =
+                            if (arrastrando) MaterialTheme.colorScheme.primary else Color.Transparent
+                        Box(
+                            Modifier
+                                .longPressDraggableHandle(onDragStopped = {
+                                    viewModel.reordenar(
+                                        lista
+                                    )
+                                })
+                                .border(2.dp, borde, CardDefaults.shape)
+                        ) {
+                            TarjetaEjercicio(e) {
+                                MenuFila(onEditar = { editando = e }, onBorrar = { borrando = e })
+                            }
                         }
                     }
                 }

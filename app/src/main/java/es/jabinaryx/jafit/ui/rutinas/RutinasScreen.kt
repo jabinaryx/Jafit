@@ -8,6 +8,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -59,18 +60,40 @@ fun RutinasScreen(
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             if (actual == null) {
-                if (rutinas.isEmpty()) Text("No hay rutinas guardadas", Modifier.padding(16.dp))
-                LazyColumn(
-                    contentPadding = margen,
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    items(rutinas, key = { it.id }) { r ->
-                        Card(onClick = { abierta = r }) {
-                            ListItem(
-                                trailingContent = {
-                                    MenuFila(onEditar = { editando = r }, onBorrar = { borrando = r })
+                if (rutinas.isEmpty()) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(16.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "No hay rutinas guardadas",
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                } else {
+                    LazyColumn(
+                        contentPadding = margen,
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        items(rutinas, key = { it.id }) { r ->
+                            Card(onClick = { abierta = r }) {
+                                ListItem(
+                                    trailingContent = {
+                                        MenuFila(
+                                            onEditar = { editando = r },
+                                            onBorrar = { borrando = r }
+                                        )
+                                    }
+                                ) {
+                                    Text(
+                                        r.nombre,
+                                        style = MaterialTheme.typography.titleLarge
+                                    )
                                 }
-                            ) { Text(r.nombre, style = MaterialTheme.typography.titleLarge) }
+                            }
                         }
                     }
                 }
@@ -89,57 +112,75 @@ fun RutinasScreen(
                     enabled = ejercicios.isNotEmpty(),
                     modifier = Modifier.fillMaxWidth().padding(16.dp)
                 ) { Text("Empezar hoy") }
-
-                LazyColumn(
-                    state = estadoLista,
-                    contentPadding = margen,
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    items(lista, key = { it.id }) { e ->
-                        ReorderableItem(arrastre, key = e.id) { arrastrando ->
-                            val borde = if (arrastrando) MaterialTheme.colorScheme.primary
-                            else Color.Transparent
-                            Card(
-                                Modifier
-                                    .longPressDraggableHandle(onDragStopped = { viewModel.reordenar(lista) })
-                                    .border(2.dp, borde, CardDefaults.shape)
-                            ) {
-                                ListItem(
-                                    trailingContent = {
-                                        MenuFila(
-                                            onEditar = { editandoEjercicio = e },
-                                            onBorrar = { viewModel.borrar(e) }
-                                        )
-                                    }
-                                ) { Text(e.nombre) }
+                if (lista.isEmpty()) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "No hay ejercicios guardados en esta rutina",
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                } else {
+                    LazyColumn(
+                        state = estadoLista,
+                        contentPadding = margen,
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        items(lista, key = { it.id }) { e ->
+                            ReorderableItem(arrastre, key = e.id) { arrastrando ->
+                                val borde = if (arrastrando) MaterialTheme.colorScheme.primary
+                                else Color.Transparent
+                                Card(
+                                    Modifier
+                                        .longPressDraggableHandle(onDragStopped = {
+                                            viewModel.reordenar(
+                                                lista
+                                            )
+                                        })
+                                        .border(2.dp, borde, CardDefaults.shape)
+                                ) {
+                                    ListItem(
+                                        trailingContent = {
+                                            MenuFila(
+                                                onEditar = { editandoEjercicio = e },
+                                                onBorrar = { viewModel.borrar(e) }
+                                            )
+                                        }
+                                    ) { Text(e.nombre) }
+                                }
                             }
                         }
                     }
                 }
             }
         }
-    }
 
-    if (creando) {
-        val titulo = if (actual == null) "Nueva rutina" else "Nuevo ejercicio"
-        DialogoNombre(titulo, "", onCerrar = { creando = false }) {
-            if (actual == null) viewModel.crear(it) else viewModel.agregar(actual.id, it)
-            creando = false
+        if (creando) {
+            val titulo = if (actual == null) "Nueva rutina" else "Nuevo ejercicio"
+            DialogoNombre(titulo, "", onCerrar = { creando = false }) {
+                if (actual == null) viewModel.crear(it) else viewModel.agregar(actual.id, it)
+                creando = false
+            }
         }
-    }
-    borrando?.let { r ->
-        ConfirmarBorrado(r.nombre, { viewModel.borrar(r) }, { borrando = null })
-    }
-    editando?.let { r ->
-        DialogoNombre("Editar rutina", r.nombre, onCerrar = { editando = null }) {
-            viewModel.editar(r.copy(nombre = it))
-            editando = null
+        borrando?.let { r ->
+            ConfirmarBorrado(r.nombre, { viewModel.borrar(r) }, { borrando = null })
         }
-    }
-    editandoEjercicio?.let { e ->
-        DialogoNombre("Editar ejercicio", e.nombre, onCerrar = { editandoEjercicio = null }) {
-            viewModel.editar(e.copy(nombre = it))
-            editandoEjercicio = null
+        editando?.let { r ->
+            DialogoNombre("Editar rutina", r.nombre, onCerrar = { editando = null }) {
+                viewModel.editar(r.copy(nombre = it))
+                editando = null
+            }
+        }
+        editandoEjercicio?.let { e ->
+            DialogoNombre("Editar ejercicio", e.nombre, onCerrar = { editandoEjercicio = null }) {
+                viewModel.editar(e.copy(nombre = it))
+                editandoEjercicio = null
+            }
         }
     }
 }

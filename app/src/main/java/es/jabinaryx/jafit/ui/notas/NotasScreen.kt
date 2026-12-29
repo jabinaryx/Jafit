@@ -6,6 +6,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -23,25 +25,75 @@ fun NotasScreen(viewModel: NotasViewModel = viewModel(factory = NotasViewModel.F
     val verde = MaterialTheme.colorScheme.primary
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Mis notas", color = verde) }) },
+        topBar = {
+            TopAppBar(
+                title = { Text("Mis notas", color = verde) }
+            )
+        },
         floatingActionButton = {
-            FloatingActionButton(onClick = { creando = true }) { Text("+") }
+            FloatingActionButton(onClick = { creando = true }) {
+                Text("+")
+            }
         }
     ) { padding ->
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 88.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            if (notas.isEmpty()) item { Text("No hay notas") }
-            items(notas, key = { it.id }) { n ->
-                Card(onClick = { editando = n }, modifier = Modifier.fillMaxWidth()) {
-                    ListItem(
-                        supportingContent = { Text(n.fecha, color = verde) },
-                        trailingContent = {
-                            MenuFila(onEditar = { editando = n }, onBorrar = { borrando = n })
+
+        if (notas.isEmpty()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "No hay notas guardadas",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding),
+                contentPadding = PaddingValues(
+                    start = 16.dp,
+                    top = 8.dp,
+                    end = 16.dp,
+                    bottom = 88.dp
+                ),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                items(notas, key = { it.id }) { n ->
+                    Card(
+                        onClick = { editando = n },
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant
+                        )
+                    ) {
+                        ListItem(
+                            colors = ListItemDefaults.colors(
+                                containerColor = Color.Transparent
+                            ),
+                            supportingContent = {
+                                Text(
+                                    n.fecha,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            },
+                            trailingContent = {
+                                MenuFila(
+                                    onEditar = { editando = n },
+                                    onBorrar = { borrando = n }
+                                )
+                            }
+                        ) {
+                            Text(
+                                n.texto,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
-                    ) { Text(n.texto) }
+                    }
                 }
             }
         }
@@ -53,14 +105,20 @@ fun NotasScreen(viewModel: NotasViewModel = viewModel(factory = NotasViewModel.F
             creando = false
         }
     }
+
     editando?.let { n ->
         DialogoNota("Editar nota", n.texto, { editando = null }) {
             viewModel.editar(n.copy(texto = it))
             editando = null
         }
     }
+
     borrando?.let { n ->
-        ConfirmarBorrado("esta nota", { viewModel.borrar(n) }, { borrando = null })
+        ConfirmarBorrado(
+            "esta nota",
+            { viewModel.borrar(n) },
+            { borrando = null }
+        )
     }
 }
 
@@ -72,15 +130,32 @@ private fun DialogoNota(
     onGuardar: (String) -> Unit
 ) {
     var texto by remember { mutableStateOf(inicial) }
+
     AlertDialog(
         onDismissRequest = onCerrar,
-        title = { Text(titulo, color = MaterialTheme.colorScheme.primary) },
-        text = { OutlinedTextField(texto, { texto = it }, minLines = 4, maxLines = 10) },
+        title = {
+            Text(titulo, color = MaterialTheme.colorScheme.primary)
+        },
+        text = {
+            OutlinedTextField(
+                texto,
+                { texto = it },
+                minLines = 4,
+                maxLines = 10
+            )
+        },
         confirmButton = {
-            TextButton(enabled = texto.isNotBlank(), onClick = { onGuardar(texto.trim()) }) {
+            TextButton(
+                enabled = texto.isNotBlank(),
+                onClick = { onGuardar(texto.trim()) }
+            ) {
                 Text("Guardar")
             }
         },
-        dismissButton = { TextButton(onClick = onCerrar) { Text("Cancelar") } }
+        dismissButton = {
+            TextButton(onClick = onCerrar) {
+                Text("Cancelar")
+            }
+        }
     )
 }
