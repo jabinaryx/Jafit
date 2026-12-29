@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import es.jabinaryx.jafit.ui.detalle.DetalleScreen
 import es.jabinaryx.jafit.ui.lista.ListaScreen
+import es.jabinaryx.jafit.ui.notas.NotasScreen
 import es.jabinaryx.jafit.ui.rutinas.RutinasScreen
 import es.jabinaryx.jafit.ui.theme.JafitTheme
 
@@ -30,7 +31,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun App() {
-    var enRutinas by rememberSaveable { mutableStateOf(false) }
+    var pestana by rememberSaveable { mutableIntStateOf(0) }
     var abiertoId by rememberSaveable { mutableStateOf<Long?>(null) }
     var titulo by rememberSaveable { mutableStateOf("") }
 
@@ -44,20 +45,26 @@ private fun App() {
     Scaffold(
         bottomBar = {
             NavigationBar {
-                NavigationBarItem(
-                    selected = !enRutinas, onClick = { enRutinas = false },
-                    icon = { Icon(painterResource(R.drawable.ic_entrenos), contentDescription = null) },
-                )
-                NavigationBarItem(
-                    selected = enRutinas, onClick = { enRutinas = true },
-                    icon = { Icon(painterResource(R.drawable.ic_rutinas), contentDescription = null) },
-                )
+                listOf(
+                    "Entrenos" to R.drawable.ic_entrenos,
+                    "Rutinas" to R.drawable.ic_rutinas,
+                    "Notas" to R.drawable.ic_notas
+                ).forEachIndexed { i, (nombre, icono) ->
+                    NavigationBarItem(
+                        selected = pestana == i, onClick = { pestana = i },
+                        icon = { Icon(painterResource(icono), contentDescription = null) },
+                        label = { Text(nombre) }
+                    )
+                }
             }
         }
     ) { padding ->
         Box(Modifier.padding(padding).consumeWindowInsets(padding)) {
-            if (enRutinas) RutinasScreen(onEmpezado = { enRutinas = false })
-            else ListaScreen(onAbrir = { titulo = it.nombre; abiertoId = it.id })
+            when (pestana) {
+                0 -> ListaScreen(onAbrir = { titulo = it.nombre; abiertoId = it.id })
+                1 -> RutinasScreen(onEmpezado = { pestana = 0 })
+                else -> NotasScreen()
+            }
         }
     }
 }

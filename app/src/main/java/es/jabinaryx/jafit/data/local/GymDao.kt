@@ -86,5 +86,12 @@ interface GymDao {
     @Update
     suspend fun actualizarEjercicioRutina(ejercicio: EjercicioRutina)
 
+    @Query("SELECT * FROM Nota ORDER BY id DESC") fun listarNotas(): Flow<List<Nota>>
+
+    @Insert suspend fun insertarNota(nota: Nota): Long
+
+    @Update suspend fun actualizarNota(nota: Nota)
+
+    @Delete suspend fun borrarNota(nota: Nota)
 
 }
