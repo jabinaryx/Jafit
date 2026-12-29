@@ -18,12 +18,15 @@ private val es = Locale.forLanguageTag("es-ES")
 private val mes = DateTimeFormatter.ofPattern("MMM", es)
 private val diaSemana = DateTimeFormatter.ofPattern("EEEE", es)
 
+private fun kg(valor: Double) = valor.toString().removeSuffix(".0")
+
 @Composable
 private fun colores() =
     CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
 
 @Composable
 fun TarjetaEntreno(nombre: String, fecha: LocalDate, onClick: () -> Unit, menu: @Composable () -> Unit) {
+    val verde = MaterialTheme.colorScheme.primary
     Card(onClick = onClick, modifier = Modifier.fillMaxWidth(), colors = colores()) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.width(56.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -31,9 +34,10 @@ fun TarjetaEntreno(nombre: String, fecha: LocalDate, onClick: () -> Unit, menu: 
                     "${fecha.dayOfMonth}",
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Black,
-                    color = MaterialTheme.colorScheme.primary
+                    color = verde
                 )
-                Text(fecha.format(mes), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(fecha.format(mes), color = verde)
+                Text("${fecha.year}", color = verde)
             }
             Column(Modifier.weight(1f).padding(start = 16.dp)) {
                 Text(nombre, style = MaterialTheme.typography.titleLarge)
@@ -54,8 +58,9 @@ fun TarjetaEjercicio(e: EjercicioRealizado, menu: @Composable () -> Unit) {
                     "${e.series} series: ${e.repes}",
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                val incremento = e.incremento?.let { " +${it.toString().removeSuffix(".0")} kg" } ?: ""
                 Text(
-                    if (e.subirPeso) "Subir peso" else "Mantener",
+                    if (e.subirPeso) "Subir peso$incremento" else "Mantener",
                     color = if (e.subirPeso) MaterialTheme.colorScheme.primary
                     else MaterialTheme.colorScheme.onSurfaceVariant
                 )

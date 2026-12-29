@@ -10,8 +10,8 @@ import androidx.sqlite.async.executeSQL
 import androidx.sqlite.driver.AndroidSQLiteDriver
 
 @Database(
-    entities = [Entreno::class, EjercicioRealizado::class, Rutina::class, EjercicioRutina::class],
-    version = 2,
+    entities = [Entreno::class, EjercicioRealizado::class, Rutina::class, EjercicioRutina::class, Nota::class],
+    version = 3,
     exportSchema = false
 )
 abstract class GymDatabase : RoomDatabase() {
@@ -25,8 +25,16 @@ val MIGRACION_1_2 = object : Migration(1, 2) {
         connection.executeSQL("CREATE INDEX IF NOT EXISTS `index_EjercicioRutina_rutinaId` ON `EjercicioRutina` (`rutinaId`)")
     }
 }
+
+val MIGRACION_2_3 = object : Migration(2, 3) {
+    override suspend fun migrate(connection: SQLiteConnection) {
+        connection.executeSQL("ALTER TABLE `EjercicioRealizado` ADD COLUMN `incremento` REAL")
+        connection.executeSQL("CREATE TABLE IF NOT EXISTS `Nota` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `texto` TEXT NOT NULL, `fecha` TEXT NOT NULL)")
+    }
+}
+
 fun crearBaseDeDatos(context: Context) : GymDatabase =
     Room.databaseBuilder<GymDatabase>(context.applicationContext, "gym.db")
         .setDriver(AndroidSQLiteDriver())
-        .addMigrations(MIGRACION_1_2)
+        .addMigrations(MIGRACION_1_2, MIGRACION_2_3)
         .build();

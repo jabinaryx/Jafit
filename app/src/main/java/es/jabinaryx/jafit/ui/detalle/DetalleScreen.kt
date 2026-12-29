@@ -61,8 +61,8 @@ fun DetalleScreen(entrenoId: Long, titulo: String, onVolver: () -> Unit) {
         DialogoEjercicio(
             buscarUltima = viewModel::ultimaVez,
             onCerrar = { mostrarDialogo = false },
-            onGuardar = { nombre, peso, series, repes, subir ->
-                viewModel.agregar(nombre, peso, series, repes, subir)
+            onGuardar = { nombre, peso, series, repes, subir, incremento ->
+                viewModel.agregar(nombre, peso, series, repes, subir, incremento)
                 mostrarDialogo = false
             },
 
@@ -73,11 +73,11 @@ fun DetalleScreen(entrenoId: Long, titulo: String, onVolver: () -> Unit) {
             inicial = original,
             buscarUltima = viewModel::ultimaVez,
             onCerrar = { editando = null },
-            onGuardar = { nombre, peso, series, repes, subir ->
+            onGuardar = { nombre, peso, series, repes, subir, incremento ->
                 viewModel.editar(
                     original.copy(
                         nombre = nombre, peso = peso, series = series,
-                        repes = repes, subirPeso = subir
+                        repes = repes, subirPeso = subir, incremento = incremento
                     )
                 )
                 editando = null
@@ -94,13 +94,14 @@ private fun DialogoEjercicio(
     buscarUltima: suspend (String) -> UltimaVez?,
     inicial: EjercicioRealizado? = null,
     onCerrar: () -> Unit,
-    onGuardar: (String, Double, Int, String, Boolean) -> Unit
+    onGuardar: (String, Double, Int, String, Boolean, Double?) -> Unit
 ) {
     var nombre by rememberSaveable { mutableStateOf(inicial?.nombre ?: "") }
     var peso by rememberSaveable { mutableStateOf(inicial?.peso?.toString() ?: "") }
     var series by rememberSaveable { mutableStateOf(inicial?.series?.toString() ?: "") }
     var repes by rememberSaveable { mutableStateOf(inicial?.repes ?: "") }
     var subir by rememberSaveable { mutableStateOf(inicial?.subirPeso ?: false) }
+    var incremento by rememberSaveable { mutableStateOf(inicial?.incremento?.toString() ?: "") }
 
     val pesoNumero = peso.replace(',', '.').toDoubleOrNull()
     val seriesNumero = series.toIntOrNull()
@@ -146,13 +147,22 @@ private fun DialogoEjercicio(
                     Checkbox(checked = subir, onCheckedChange = { subir = it })
                     Text("Subir peso la próxima vez")
                 }
+                if (subir) {
+                    OutlinedTextField(
+                        incremento, { incremento = it }, label = { Text("Cuánto subir (kg)") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+                    )
+                }
             }
         },
         confirmButton = {
             TextButton(
                 enabled = nombre.isNotBlank() && pesoNumero != null && seriesNumero != null,
                 onClick = {
-                    onGuardar(nombre.trim(), pesoNumero!!, seriesNumero!!, repes.trim(), subir)
+                    onGuardar(
+                        nombre.trim(), pesoNumero!!, seriesNumero!!, repes.trim(), subir,
+                        if (subir) incremento.replace(',', '.').toDoubleOrNull() else null
+                    )
                 }
             ) { Text("Guardar") }
         },

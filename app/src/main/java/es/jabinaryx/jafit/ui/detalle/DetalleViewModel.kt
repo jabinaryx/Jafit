@@ -20,12 +20,13 @@ class DetalleViewModel(
     val ejercicios = repository.ejercicios(entrenoId)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    fun agregar(nombre: String, peso: Double, series: Int, repes: String, subirPeso: Boolean) {
+    fun agregar(nombre: String, peso: Double, series: Int, repes: String, subirPeso: Boolean, incremento: Double?) {
         viewModelScope.launch {
             repository.guardar(
                 EjercicioRealizado(
                     entrenoId = entrenoId, nombre = nombre, peso = peso,
-                    series = series, repes = repes, subirPeso = subirPeso
+                    series = series, repes = repes, subirPeso = subirPeso,
+                    incremento = incremento
                 )
             )
         }

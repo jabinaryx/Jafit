@@ -19,5 +19,6 @@ data class EjercicioRealizado(
     val peso: Double,
     val series: Int,
     val repes: String,
-    val subirPeso: Boolean
+    val subirPeso: Boolean,
+    val incremento: Double? = null
 )

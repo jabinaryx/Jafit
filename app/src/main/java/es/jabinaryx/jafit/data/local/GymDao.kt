@@ -51,11 +51,14 @@ interface GymDao {
         for (e in ejerciciosDeRutina(rutina.id)) {
             val anterior = ultimaVez(e.nombre, entrenoId)?.ejercicio
             insertarEjercicio(
-                anterior?.copy(id = 0, entrenoId = entrenoId, nombre = e.nombre)
-                    ?: EjercicioRealizado(
-                        entrenoId = entrenoId, nombre = e.nombre,
-                        peso = 0.0, series = 0, repes = "", subirPeso = false
-                    )
+                anterior?.copy(
+                    id = 0, entrenoId = entrenoId, nombre = e.nombre,
+                    peso = anterior.peso + (anterior.incremento ?: 0.0),
+                    subirPeso = false, incremento = null
+                ) ?: EjercicioRealizado(
+                    entrenoId = entrenoId, nombre = e.nombre,
+                    peso = 0.0, series = 0, repes = "", subirPeso = false
+                )
             )
         }
     }
