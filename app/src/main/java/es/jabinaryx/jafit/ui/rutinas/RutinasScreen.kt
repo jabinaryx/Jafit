@@ -11,8 +11,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import es.jabinaryx.jafit.data.local.EjercicioRutina
 import es.jabinaryx.jafit.data.local.Rutina
 import es.jabinaryx.jafit.ui.componentes.ConfirmarBorrado
+import es.jabinaryx.jafit.ui.componentes.MenuFila
 import es.jabinaryx.jafit.ui.lista.DialogoNombre
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -25,6 +27,8 @@ fun RutinasScreen(
     var abierta by remember { mutableStateOf<Rutina?>(null) }
     var creando by remember { mutableStateOf(false) }
     var borrando by remember { mutableStateOf<Rutina?>(null) }
+    var editandoRutina by remember { mutableStateOf<Rutina?>(null) }
+    var editandoEjercicio by remember { mutableStateOf<EjercicioRutina?>(null) }
     val actual = abierta
 
     BackHandler(enabled = actual != null) { abierta = null }
@@ -57,7 +61,7 @@ fun RutinasScreen(
                             modifier = Modifier.clickable { abierta = r },
                             headlineContent = { Text(r.nombre) },
                             trailingContent = {
-                                TextButton(onClick = { borrando = r }) { Text("Borrar") }
+                                MenuFila(onEditar = { editandoRutina = r }, onBorrar = { borrando = r })
                             }
                         )
                     }
@@ -75,7 +79,7 @@ fun RutinasScreen(
                         ListItem(
                             headlineContent = { Text(e.nombre) },
                             trailingContent = {
-                                TextButton(onClick = { viewModel.borrar(e) }) { Text("Quitar") }
+                                MenuFila(onEditar = { editandoEjercicio = e }, onBorrar = { viewModel.borrar(e) })
                             }
                         )
                     }
@@ -93,5 +97,18 @@ fun RutinasScreen(
     }
     borrando?.let { r ->
         ConfirmarBorrado(r.nombre, { viewModel.borrar(r) }, { borrando = null })
+    }
+
+    editandoRutina?.let { r ->
+        DialogoNombre("Editar rutina", r.nombre, onCerrar = { editandoRutina = null }) {
+            viewModel.editar(r.copy(nombre = it))
+            editandoRutina = null
+        }
+    }
+    editandoEjercicio?.let { e ->
+        DialogoNombre("Editar ejercicio", e.nombre, onCerrar = { editandoEjercicio = null }) {
+            viewModel.editar(e.copy(nombre = it))
+            editandoEjercicio = null
+        }
     }
 }

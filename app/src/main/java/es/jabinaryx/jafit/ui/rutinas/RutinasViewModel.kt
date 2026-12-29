@@ -27,6 +27,9 @@ class RutinasViewModel(private val repo: GymRepository) : ViewModel() {
     fun borrar(r: Rutina) { viewModelScope.launch { repo.borrar(r) } }
     fun borrar(e: EjercicioRutina) { viewModelScope.launch { repo.borrar(e) } }
 
+    fun editar(r: Rutina) { viewModelScope.launch { repo.actualizar(r) }}
+
+    fun editar(e: EjercicioRutina) { viewModelScope.launch { repo.actualizar(e) }}
     fun empezar(r: Rutina, onListo: () -> Unit) {
         viewModelScope.launch {
             repo.empezar(r, LocalDate.now().toString())

@@ -39,4 +39,8 @@ class GymRepository(private val dao: GymDao) {
 
     suspend fun empezar(rutina: Rutina, fecha: String) = dao.empezarRutina(rutina, fecha)
 
+    suspend fun actualizar(rutina: Rutina) = dao.actualizarRutina(rutina)
+
+    suspend fun actualizar(ejercicio: EjercicioRutina) = dao.actualizarEjercicioRutina(ejercicio)
+
 }

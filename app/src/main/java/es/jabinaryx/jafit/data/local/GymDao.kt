@@ -77,5 +77,11 @@ interface GymDao {
     @Delete
     suspend fun borrarEjercicio(ejercicio: EjercicioRealizado)
 
+    @Update
+    suspend fun actualizarRutina(rutina: Rutina)
+
+    @Update
+    suspend fun actualizarEjercicioRutina(ejercicio: EjercicioRutina)
+
 
 }
