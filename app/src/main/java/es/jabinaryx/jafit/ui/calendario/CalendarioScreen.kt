@@ -1,8 +1,10 @@
 package es.jabinaryx.jafit.ui.calendario
 
+import android.content.Context
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -10,6 +12,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -19,6 +23,7 @@ import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import androidx.core.content.edit
 
 private val tituloMes = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.forLanguageTag("es-ES"))
 
@@ -31,6 +36,10 @@ fun CalendarioScreen(
     val entrenos by viewModel.entrenos.collectAsStateWithLifecycle()
     var mesTexto by rememberSaveable { mutableStateOf(YearMonth.now().toString()) }
     var elegido by rememberSaveable { mutableStateOf<String?>(null) }
+    val context = LocalContext.current
+    val ajustes = remember { context.getSharedPreferences("ajustes", Context.MODE_PRIVATE) }
+    var objetivo by remember { mutableIntStateOf(ajustes.getInt("objetivo", 15)) }
+    var cambiando by remember { mutableStateOf(false) }
 
     val mes = YearMonth.parse(mesTexto)
     val porDia = entrenos.groupBy { it.fecha }
@@ -95,7 +104,30 @@ fun CalendarioScreen(
                 }
             }
 
-            Text("Días entrenados este mes: $diasEntrenados", Modifier.padding(vertical = 16.dp))
+            Column(Modifier.padding(vertical = 16.dp)) {
+                Text(
+                    "$diasEntrenados de $objetivo días",
+                    style = MaterialTheme.typography.titleLarge
+                )
+                LinearProgressIndicator(
+                    progress = { (diasEntrenados.toFloat() / objetivo).coerceAtMost(1f) },
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).height(10.dp),
+                    gapSize = 0.dp,
+                    drawStopIndicator = {}
+                )
+                val faltan = objetivo - diasEntrenados
+                val terminado = mes.isBefore(YearMonth.now())
+                Text(
+                    when {
+                        faltan <= 0 -> "¡Objetivo cumplido!"
+                        terminado -> "Objetivo no cumplido por $faltan días"
+                        faltan == 1 -> "Te falta 1 día"
+                        else -> "Te faltan $faltan días"
+                    },
+                    color = if (faltan <= 0) verde else MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                TextButton(onClick = { cambiando = true }) { Text("Cambiar objetivo") }
+            }
 
             porDia[elegido].orEmpty().forEach { entreno ->
                 Card(
@@ -106,5 +138,32 @@ fun CalendarioScreen(
                 }
             }
         }
+    }
+    if (cambiando) {
+        var texto by remember { mutableStateOf(objetivo.toString()) }
+        val numero = texto.toIntOrNull()?.takeIf { it in 1..30 }
+
+        AlertDialog(
+            onDismissRequest = { cambiando = false },
+            title = { Text("Objetivo mensual", color = verde) },
+            text = {
+                OutlinedTextField(
+                    texto, { texto = it }, label = { Text("Días (1 a 30)") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = numero != null,
+                    onClick = {
+                        objetivo = numero!!
+                        ajustes.edit { putInt("objetivo", objetivo) }
+                        cambiando = false
+                    }
+                ) { Text("Guardar") }
+            },
+            dismissButton = { TextButton(onClick = { cambiando = false }) { Text("Cancelar") } }
+        )
     }
 }
