@@ -12,6 +12,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import es.jabinaryx.jafit.ui.calendario.CalendarioScreen
 import es.jabinaryx.jafit.ui.detalle.DetalleScreen
 import es.jabinaryx.jafit.ui.lista.ListaScreen
 import es.jabinaryx.jafit.ui.notas.NotasScreen
@@ -48,6 +49,7 @@ private fun App() {
                 listOf(
                     "Entrenos" to R.drawable.ic_entrenos,
                     "Rutinas" to R.drawable.ic_rutinas,
+                    "Calendario" to R.drawable.ic_calendario,
                     "Notas" to R.drawable.ic_notas
                 ).forEachIndexed { i, (nombre, icono) ->
                     NavigationBarItem(
@@ -63,6 +65,7 @@ private fun App() {
             when (pestana) {
                 0 -> ListaScreen(onAbrir = { titulo = it.nombre; abiertoId = it.id })
                 1 -> RutinasScreen(onEmpezado = { pestana = 0 })
+                2 -> CalendarioScreen(onAbrir = { titulo = it.nombre; abiertoId = it.id })
                 else -> NotasScreen()
             }
         }
