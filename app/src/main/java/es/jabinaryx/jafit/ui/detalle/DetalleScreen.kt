@@ -24,6 +24,7 @@ import es.jabinaryx.jafit.ui.componentes.MenuFila
 import es.jabinaryx.jafit.ui.componentes.TarjetaEjercicio
 import sh.calvin.reorderable.ReorderableItem
 import androidx.compose.ui.graphics.Color
+import es.jabinaryx.jafit.ui.componentes.DialogoProgreso
 import sh.calvin.reorderable.rememberReorderableLazyListState
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -37,6 +38,7 @@ fun DetalleScreen(entrenoId: Long, titulo: String, onVolver: () -> Unit) {
     var mostrarDialogo by rememberSaveable { mutableStateOf(false) }
     var editando by remember { mutableStateOf<EjercicioRealizado?>(null) }
     var borrando by remember { mutableStateOf<EjercicioRealizado?>(null) }
+    var viendo by remember { mutableStateOf<String?>(null) }
 
     var lista by remember { mutableStateOf(emptyList<EjercicioRealizado>()) }
     LaunchedEffect(ejercicios) { lista = ejercicios }
@@ -97,7 +99,11 @@ fun DetalleScreen(entrenoId: Long, titulo: String, onVolver: () -> Unit) {
                                 .border(2.dp, borde, CardDefaults.shape)
                         ) {
                             TarjetaEjercicio(e) {
-                                MenuFila(onEditar = { editando = e }, onBorrar = { borrando = e })
+                                MenuFila(
+                                    onEditar = { editando = e },
+                                    onBorrar = { borrando = e },
+                                    onProgreso = { viendo = e.nombre }
+                                )
                             }
                         }
                     }
@@ -134,6 +140,10 @@ fun DetalleScreen(entrenoId: Long, titulo: String, onVolver: () -> Unit) {
     }
     borrando?.let { e ->
         ConfirmarBorrado(e.nombre, { viewModel.borrar(e) }, { borrando = null })
+    }
+
+    viendo?.let { nombre ->
+        DialogoProgreso(nombre, viewModel::progreso) { viendo = null }
     }
 }
 

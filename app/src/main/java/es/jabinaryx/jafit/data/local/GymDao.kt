@@ -106,4 +106,13 @@ interface GymDao {
 
     @Update suspend fun actualizarEjerciciosRutina(lista: List<EjercicioRutina>)
 
+    @Query("""
+    SELECT e.fecha AS fecha, MAX(er.peso) AS peso
+    FROM EjercicioRealizado er
+    JOIN Entreno e ON e.id = er.entrenoId
+    WHERE LOWER(TRIM(er.nombre)) = LOWER(TRIM(:nombre)) AND er.peso > 0
+    GROUP BY e.fecha
+    ORDER BY e.fecha
+""")
+    suspend fun progreso(nombre: String): List<PuntoPeso>
 }

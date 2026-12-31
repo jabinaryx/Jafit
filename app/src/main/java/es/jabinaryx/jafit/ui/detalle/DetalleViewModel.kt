@@ -45,6 +45,8 @@ class DetalleViewModel(
 
     suspend fun ultimaVez(nombre: String) = repository.ultimaVez(nombre, entrenoId);
 
+    suspend fun progreso(nombre: String) = repository.progreso(nombre)
+
     companion object {
         fun factory(entrenoId: Long) = viewModelFactory {
             initializer {

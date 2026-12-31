@@ -5,13 +5,16 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 
 @Composable
-fun MenuFila(onEditar: () -> Unit, onBorrar: () -> Unit) {
+fun MenuFila(onEditar: () -> Unit, onBorrar: () -> Unit, onProgreso: (() -> Unit)? = null) {
     var abierto by remember { mutableStateOf(false) }
     Box {
         TextButton(onClick = { abierto = true }) { Text("⋮") }
         DropdownMenu(expanded = abierto, onDismissRequest = { abierto = false }) {
             DropdownMenuItem(text = { Text("Editar") }, onClick = { abierto = false; onEditar() })
             DropdownMenuItem(text = { Text("Borrar") }, onClick = { abierto = false; onBorrar() })
+            if (onProgreso != null) {
+                DropdownMenuItem(text = { Text("Ver progreso") }, onClick = { abierto = false; onProgreso() })
+            }
         }
     }
 }

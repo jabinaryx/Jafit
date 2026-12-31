@@ -53,4 +53,6 @@ class GymRepository(private val dao: GymDao) {
     suspend fun reordenar(lista: List<EjercicioRealizado>) = dao.actualizarEjercicios(lista)
 
     suspend fun reordenarRutina(lista: List<EjercicioRutina>) = dao.actualizarEjerciciosRutina(lista)
+
+    suspend fun progreso(nombre: String) = dao.progreso(nombre)
 }
