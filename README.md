@@ -4,8 +4,8 @@ App Android para registrar entrenamientos de gimnasio. Nace para sustituir el bl
 
 ## Capturas
 
-| Entrenos | Detalle | Calendario | Progreso |
-|---|---|---|---|
+| Entrenos | Detalle Entrenos | Rutinas | Detalle Rutinas | Calendario | Gráfico | Notas
+|---|---|---|---|---|---|---|
 | <img src="screenshots/entrenos.png" width="80"> | <img src="screenshots/detalleEntrenos.png" width="80"> | <img src="screenshots/rutinas.png" width="80"> | <img src="screenshots/detalleRutinas.png" width="80"> | <img src="screenshots/calendario.png" width="80"> | <img src="screenshots/grafico.png" width="80" | <img src="screenshots/notas.png" width="80">
 
 ## Funcionalidades
