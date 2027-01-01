@@ -1,6 +1,6 @@
 # Jafit
 
-App Android para registrar entrenamientos de gimnasio. Nace para sustituir el bloc de notas donde apuntaba cada día mis rutinas, pesos y repeticiones.
+App Android para registrar entrenamientos de gimnasio. Nace para sustituir el bloc de notas donde apuntaba cada día mis rutinas, pesos y repeticiones y al ver que la mayoría de aplicaciones de este tipo son complejas de usar y/o de pago.
 
 ## Capturas
 
