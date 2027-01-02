@@ -104,6 +104,10 @@ fun RutinasScreen(
                 LaunchedEffect(ejercicios) { lista = ejercicios }
                 val estadoLista = rememberLazyListState()
                 val arrastre = rememberReorderableLazyListState(estadoLista) { de, a ->
+                    estadoLista.requestScrollToItem(
+                        estadoLista.firstVisibleItemIndex,
+                        estadoLista.firstVisibleItemScrollOffset
+                    )
                     lista = lista.toMutableList().apply { add(a.index, removeAt(de.index)) }
                 }
 
